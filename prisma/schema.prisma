@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  MODERATOR
+}
+
+enum Status {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User{
+  id Int @id @default(autoincrement())
+  email String @unique
+  name String
+  role Role @default(USER)
+  status Status @default(PENDING)
+  profile Profile?
+}
+
+model Profile {
+  id Int @id @default(@autoincrement())
+  userId Int @unique
+  bio String
+  user User @relation(fields:[userId], references:[id])
+}
+
+model Company {
+  id Int @id @default(@autoincrement())
+  name String
+  jobPostings JobPostings[]
+}
+
+model JobPostings{
+  id Int @id @default(@autoincrement())
+  title String
+  companyId Int 
+  company Company @relation(fields:[companyId], references:[id], onDelete: Cascade)
+}
+
+model Applications {
+  id Int @id @default(@autoincrement())
+  userId Int 
+  jobId Int 
+  jobPosting JobPosting @relation(fields:[jobId], references:[id], onDelete: Cascade)
+  user User @relation(fields:[userId], references:[id], onDelete: Cascade)
+}
+
+
